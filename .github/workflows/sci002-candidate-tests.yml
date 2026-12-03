@@ -6,6 +6,7 @@ on:
       - modules/arena-sci-002/**
       - tests/sci002*.cjs
       - tests/sci004*.cjs
+      - tests/sci005*.cjs
       - modules/arena-voice-002-r01/index.html
       - .github/workflows/sci002-candidate-tests.yml
 permissions:
@@ -23,4 +24,5 @@ jobs:
       - run: node tests/sci002.test.cjs
       - run: node tests/sci002-migration.cjs
       - run: node tests/sci004.test.cjs
+      - run: node tests/sci005.test.cjs
       - run: node tests/sci002-browser.cjs
