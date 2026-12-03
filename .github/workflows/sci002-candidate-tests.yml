@@ -25,4 +25,5 @@ jobs:
       - run: node tests/sci002-migration.cjs
       - run: node tests/sci004.test.cjs
       - run: node tests/sci005.test.cjs
+      - run: node tests/sci005-r01.test.cjs
       - run: node tests/sci002-browser.cjs
