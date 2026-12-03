@@ -39,6 +39,7 @@
     }
     return {entries:merged,added};
   }
+  function semanticCSV(text,previous){const {headers,rows}=parseCSV(text);if(!headers.includes('Parameter_ID')||!headers.includes('arabic_primary'))throw Error('semantic CSV columns');const seen=new Set(),entries={};for(const r of rows){if(seen.has(r.Parameter_ID)||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(r.Parameter_ID))throw Error('duplicate or invalid parameter');seen.add(r.Parameter_ID);if(!r.arabic_primary.trim())continue;entries[r.Parameter_ID]={parameter_id:r.Parameter_ID,english_name:r.english_name||'',arabic_primary:r.arabic_primary,arabic_synonyms:(r.arabic_synonyms||'').split(';').map(x=>x.trim()).filter(Boolean),usage_context:r.arabic_usage_context||'',polysemy_note:r.polysemy_note||''};}if(!Object.keys(entries).length)throw Error('no translated entries');return semantic(JSON.stringify({task_id:'SCI-004 semantic CSV',entries_by_parameter_id:entries}),previous);}
   function semanticExtra(row, raw, entries){const s=entries[row.raw_Parameter_ID];return {...(raw[row.raw_ID]||{}),arabic_meaning:(raw[row.raw_ID]?.arabic_meaning || s?.arabic_primary || ''),semantic:s};}
   function coverage(rows, recordings, semanticEntries){
     const words=new Set(rows.map(r=>r.raw_Word_ID)), params=new Set(rows.map(r=>r.raw_Parameter_ID));
@@ -52,5 +53,5 @@
   function matches(row, extra, review, query){const q=norm(query); if(!q)return true;const vals=[row.raw_ID,row.raw_Word_ID,row.raw_Parameter_ID,row.raw_Form,row.parameter_raw_Name,row.cldf_Segments,extra?.arabic_candidate,extra?.arabic_meaning,extra?.semantic?.arabic_synonyms?.join(' '),extra?.semantic?.usage_context,review?.spelling,review?.meaning];return q.split(' ').every(part=>vals.some(v=>norm(v).includes(part)));}
   function counts(rows, reviews, recordings){let reviewed=0,corrected=0,recorded=0;for(const r of rows){const a=reviews[r.raw_ID];if(a?.decision)reviewed++;if(a&&(a.spelling?.trim()||a.meaning?.trim()||a.dialect||a.dialectNote?.trim()))corrected++;if(Array.isArray(recordings[r.raw_ID])?recordings[r.raw_ID].some(Boolean):recordings[r.raw_ID])recorded++;}return {total:rows.length,reviewed,corrected,recorded,remaining:rows.length-reviewed};}
   function csv(rows, fields){const escape=v=>{v=String(v??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};return '\uFEFF'+[fields.map(escape).join(','),...rows.map(r=>fields.map(k=>escape(r[k])).join(','))].join('\r\n')+'\r\n';}
-  return {SOURCE_SHA256,parseCSV,lexicon,arabic,semantic,semanticExtra,coverage,norm,matches,counts,csv};
+  return {SOURCE_SHA256,parseCSV,lexicon,arabic,semantic,semanticCSV,semanticExtra,coverage,norm,matches,counts,csv};
 });

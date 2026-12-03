@@ -1,0 +1,12 @@
+/* SCI-014 is a candidate plan, not an approval or evidence of a recorded sound. */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./core.js'));else root.Curriculum=factory(root.LexicalCore);})(typeof globalThis!=='undefined'?globalThis:this,function(C){
+'use strict';
+const required=['CARD_ID','RECORDING_ORIGIN_STATUS','PROVENANCE_REF','PRIORITY_RANK','ARABIC_MEANING','ARABIC_DIACRITIZED','LATIN_SCIENTIFIC','IPA_NADOR','SPLIT_ROLE','LICENSE_AND_USAGE_NOTE','ELIGIBLE_FOR_FINAL_RECORDING'];
+function parse(text,lexicon){const data=C.parseCSV(text);if(required.some(x=>!data.headers.includes(x))||!data.rows.length||data.rows.length>2000)throw Error('curriculum schema');const ids=new Set(),byId=new Map(lexicon.map(r=>[r.raw_ID,r]));
+ return data.rows.map(r=>{if(!/^REC-CUR-[A-Za-z0-9-]{1,80}$/.test(r.CARD_ID)||ids.has(r.CARD_ID)||!/^P[1-9](?:_[A-Z0-9_]+)?$/.test(r.PRIORITY_RANK)||!['TRUE','FALSE'].includes(r.ELIGIBLE_FOR_FINAL_RECORDING)||Object.values(r).some(x=>x.length>4000))throw Error('invalid curriculum row');ids.add(r.CARD_ID);
+ const raw=r.WOLD_RAW_ID||'', word=r.WOLD_WORD_ID||'', param=r.WOLD_PARAMETER_ID||'';let linked=null;if(raw==='N/A_NON_WOLD'&&word==='N/A_NON_WOLD'&&param==='N/A_NON_WOLD'){}else if(raw||word||param){if(!raw||!word||!param)throw Error('partial source IDs');const x=byId.get(raw);if(!x||x.raw_Word_ID!==word||x.raw_Parameter_ID!==param)throw Error('source ID mismatch');linked=raw;}
+ return {id:r.CARD_ID,origin:r.RECORDING_ORIGIN_STATUS,priority:r.PRIORITY_RANK,meaning:r.ARABIC_MEANING,arabic:r.ARABIC_DIACRITIZED,latin:r.LATIN_SCIENTIFIC,ipa:r.IPA_NADOR,features:r.PHONETIC_FEATURES_IN_CARD||r.ACTUAL_PHONEMES_AND_FEATURES||'',split:r.SPLIT_ROLE,license:r.LICENSE_AND_USAGE_NOTE,provenance:r.PROVENANCE_REF,final:r.ELIGIBLE_FOR_FINAL_RECORDING,raw_ID:linked};});}
+function eligiblePractice(c){return c.split==='TRAIN_CANDIDATE'&&!/OWNER|DO_NOT_RE_RECORD|(?:^|_)TEST(?:_|$)/i.test(c.origin)&&!!c.raw_ID;}
+function ordered(cards,rows,recordings){const byId=new Map(rows.map(r=>[r.raw_ID,r]));const units=r=>String(r?.cldf_Segments||'').trim().split(/\s+/).filter(Boolean);const covered=new Set(rows.filter(r=>(recordings[r.raw_ID]||[]).some(Boolean)).flatMap(units));return cards.map(c=>({...c,gap:eligiblePractice(c)?new Set(units(byId.get(c.raw_ID)).filter(x=>!covered.has(x))).size:0})).sort((a,b)=>Number(a.priority[1])-Number(b.priority[1])||b.gap-a.gap||a.id.localeCompare(b.id));}
+return {parse,ordered,eligiblePractice};
+});
