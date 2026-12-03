@@ -1,0 +1,24 @@
+name: Tarifit live routing check
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - ar.html
+      - modules/arena-voice-002-r01/**
+      - tests/tarifit-live.cjs
+      - .github/workflows/tarifit-live-check.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: node tests/tarifit-live.cjs
