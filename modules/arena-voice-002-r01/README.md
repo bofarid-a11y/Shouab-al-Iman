@@ -11,3 +11,9 @@ De lokale bestandskeuze toont namen en kan de bron verraden. Laat zo mogelijk ie
 ## Status en controles
 
 De tests `tests/voice002-local.test.cjs` simuleren bestandscontrole met de acht lokale R01-derivaten, navigatie, het beluisterd-event, bewaren en exportacties. De echte audio, iOS-audiobediening en daadwerkelijk downloaden zijn niet getest door die tests. Laat voor samenvoeging op een fysieke iPhone/Safari de selectie vanuit Bestanden, alle acht fragmenten, volgorde, vier beoordelingen, herladen, opslag geweigerd, JSON/CSV/key-export en wissen testen. Leg testresultaten en toestemming van de projectleider vast. Een tijdelijke Arena-preview is geen definitieve openbare website en kan om toegang vragen of verlopen. Voeg audio pas toe aan een publieke omgeving nadat alle rechten en eventuele beperkingen per fragment zijn vastgesteld.
+
+## Routering kandidaat
+
+De bestaande verbindingstest `rif-lab-test.html` verwijst in deze kandidaat door naar `modules/arena-voice-002-r01/` en bevat een handmatige terugval-link. De Nederlandse en Arabische homepages krijgen een afzonderlijke Tarifit-toegang buiten de taalkeuze voor de lessen. De hoofdstijlen, groepselectie, NL/AR-lesinhoud en beoordelingslogica blijven behouden. De aanpassingen zijn in PR #18 voorbereid; zij zijn niet live zolang deze niet is samengevoegd.
+
+Routing en lokale bestandsselectie zijn met DOM-simulaties gecontroleerd; een poging om een echte headless Chromium-test uit te voeren strandde op ontbrekende systeembibliotheken. Er is **geen** Safari- of fysieke iPhone-test uitgevoerd en er is voor deze kandidaat **geen live-HTTPS-inhoud gecontroleerd**. De oude live pagina is alleen een verbindingstest, niet de kandidaat-luistermodule. De projectleider moet de volgorde van productiepublicatie en iPhone-test expliciet bepalen: de eerder gevraagde goedkeuring en volledige tests vóór samenvoegen zijn nog niet vervuld.
