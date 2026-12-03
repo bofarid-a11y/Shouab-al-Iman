@@ -12,3 +12,6 @@ summary,.sheets a{cursor:pointer;padding:10px;min-height:44px;min-width:44px}.sh
 @media(max-width:700px){main{display:block}.bar>nav{display:none}.bar details{display:block}.bar details nav{position:absolute;inset-inline-end:16px;top:90%;padding:8px;background:#103b32;display:grid;border:1px solid #a8bbad}.hero{gap:12px;grid-template-columns:minmax(0,1fr);padding-block:30px}.hero-logo{max-width:230px}.hero h1{font-size:clamp(2rem,8vw,3rem)}main,.bar,.hero{padding-inline:16px}}
 
 .review-role{margin:1.2rem 0 0;padding:0;border:0}.review-role legend{font-weight:600}.review-role p,.review-hint{display:block;margin:.25rem 0;font-size:.9rem;font-weight:400}.review-role label{display:flex;align-items:center;gap:.65rem;min-height:44px;margin:0;font-weight:400}.review-role input{width:20px;height:20px;flex:none;accent-color:#155a44}.review-role input:focus-visible{outline:3px solid #aa701b;outline-offset:3px}
+
+/* Separate experimental laboratory access, not a lesson language. */
+.tarifit-access{color:#fff4d4;background:#184f40;border:1px solid #d8ad69;border-radius:8px;padding:8px 14px;text-decoration:none;min-height:44px;max-width:100%}.tarifit-access:hover{text-decoration:underline;background:#236450}.tarifit-access:focus-visible{outline:3px solid #ffdc84;outline-offset:3px}
