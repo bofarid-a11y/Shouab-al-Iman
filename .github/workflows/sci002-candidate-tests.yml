@@ -1,0 +1,21 @@
+name: SCI-002 private-data-free candidate tests
+on:
+  push:
+    branches: [arena/a3dcdc4a-shouab-al-iman]
+    paths:
+      - modules/arena-sci-002/**
+      - tests/sci002-browser.cjs
+      - .github/workflows/sci002-candidate-tests.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1 fflate@0.8.2
+      - run: node tests/sci002-browser.cjs
