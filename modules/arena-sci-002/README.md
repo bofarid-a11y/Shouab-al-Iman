@@ -28,3 +28,5 @@ MediaRecorder MIME selection supports Safari's `audio/mp4` when available, then 
 `NODE_PATH="$PWD/.cache/jsdom/node_modules:$PWD/.cache/sci002-deps/node_modules" SCI001_CSV="$PWD/.cache/arena-sci-001/delivery/extracted/tarifiyt_all_joined.csv" node tests/sci002.test.cjs`
 
 Dependencies for testing only: jsdom and fake-indexeddb (not bundled in production). The source path is private and optional; without it, synthetic data is used. Tests must not upload data or audio. The included fflate 0.8.2 ZIP library is MIT licensed; see `vendor/FFLATE-LICENSE`.
+
+`tests/sci002-browser.cjs` and `.github/workflows/sci002-candidate-tests.yml` run a separate real Chromium mobile-viewport check with an entirely generated 1,688-row fixture and a synthetic microphone. Its fingerprint is mocked solely for that synthetic fixture; it does not download, store or publish the real WOLD CSV or use isolated test recordings. This is not an iPhone or Safari test.
