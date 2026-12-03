@@ -26,9 +26,31 @@
     const {headers,rows}=parseCSV(text);for(const h of ['raw_ID','arabic_candidate','arabic_meaning'])if(!headers.includes(h))throw Error('missing arabic columns');
     const map={};for(const r of rows){if(!sourceIds.has(r.raw_ID)||Object.prototype.hasOwnProperty.call(map,r.raw_ID))throw Error('unknown or duplicate raw_ID');if(r.arabic_candidate.length>500||r.arabic_meaning.length>500)throw Error('arabic field too long');map[r.raw_ID]={arabic_candidate:r.arabic_candidate,arabic_meaning:r.arabic_meaning};}return map;
   }
+  // SCI-011 keyed by Parameter_ID; reject malformed batches and conflicts before saving.
+  function semantic(text, previous) {
+    const doc=JSON.parse(text), entries=doc.entries_by_parameter_id;
+    if(!entries || Array.isArray(entries) || typeof entries!=='object')throw Error('missing entries_by_parameter_id');
+    const merged={...previous}; let added=0;
+    for(const [id,e] of Object.entries(entries)) {
+      if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(id) || !e || e.parameter_id!==id || typeof e.arabic_primary!=='string' || !e.arabic_primary.trim() || e.arabic_primary.length>2000 || (e.arabic_synonyms!==undefined && (!Array.isArray(e.arabic_synonyms)||e.arabic_synonyms.some(x=>typeof x!=='string'||x.length>500))) || ['english_name','usage_context','polysemy_note'].some(k=>e[k]!==undefined && (typeof e[k]!=='string'||e[k].length>2000)))throw Error('invalid semantic entry');
+      const val={parameter_id:id,arabic_primary:e.arabic_primary,arabic_synonyms:e.arabic_synonyms||[],english_name:e.english_name||'',usage_context:e.usage_context||'',polysemy_note:e.polysemy_note||'', provenance:String(doc.task_id||doc.schema||'unknown').slice(0,500)};
+      if(merged[id] && JSON.stringify(merged[id])!==JSON.stringify(val))throw Error('conflicting Parameter_ID '+id);
+      if(!merged[id])added++; merged[id]=val;
+    }
+    return {entries:merged,added};
+  }
+  function semanticExtra(row, raw, entries){const s=entries[row.raw_Parameter_ID];return {...(raw[row.raw_ID]||{}),arabic_meaning:(raw[row.raw_ID]?.arabic_meaning || s?.arabic_primary || ''),semantic:s};}
+  function coverage(rows, recordings, semanticEntries){
+    const words=new Set(rows.map(r=>r.raw_Word_ID)), params=new Set(rows.map(r=>r.raw_Parameter_ID));
+    const matched=new Set([...params].filter(id=>semanticEntries[id]));
+    const segs=r=>String(r.cldf_Segments||'').trim().split(/\s+/).filter(Boolean);
+    const units=new Set(rows.flatMap(segs)),covered=new Set(rows.filter(r=>(recordings[r.raw_ID]||[]).some(Boolean)).flatMap(segs));
+    const recordedWords=new Set(rows.filter(r=>(recordings[r.raw_ID]||[]).some(Boolean)).map(r=>r.raw_Word_ID));
+    return {wordTotal:words.size,wordRecorded:recordedWords.size,parameterTotal:params.size,parameterArabic:matched.size,semanticUnmatched:Object.keys(semanticEntries).filter(id=>!params.has(id)).length,unitTotal:units.size,unitRecorded:covered.size,takes:rows.reduce((n,r)=>n+(recordings[r.raw_ID]||[]).filter(Boolean).length,0), complete:rows.filter(r=>(recordings[r.raw_ID]||[]).filter(Boolean).length===3).length};
+  }
   function norm(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g,'').toLocaleLowerCase().replace(/\s+/g,' ').trim();}
-  function matches(row, extra, review, query){const q=norm(query); if(!q)return true;const vals=[row.raw_ID,row.raw_Word_ID,row.raw_Parameter_ID,row.raw_Form,row.parameter_raw_Name,row.cldf_Segments,extra?.arabic_candidate,extra?.arabic_meaning,review?.spelling,review?.meaning];return q.split(' ').every(part=>vals.some(v=>norm(v).includes(part)));}
-  function counts(rows, reviews, recordings){let reviewed=0,corrected=0,recorded=0;for(const r of rows){const a=reviews[r.raw_ID];if(a?.decision)reviewed++;if(a&&(a.spelling?.trim()||a.meaning?.trim()||a.dialect||a.dialectNote?.trim()))corrected++;if(recordings[r.raw_ID])recorded++;}return {total:rows.length,reviewed,corrected,recorded,remaining:rows.length-reviewed};}
+  function matches(row, extra, review, query){const q=norm(query); if(!q)return true;const vals=[row.raw_ID,row.raw_Word_ID,row.raw_Parameter_ID,row.raw_Form,row.parameter_raw_Name,row.cldf_Segments,extra?.arabic_candidate,extra?.arabic_meaning,extra?.semantic?.arabic_synonyms?.join(' '),extra?.semantic?.usage_context,review?.spelling,review?.meaning];return q.split(' ').every(part=>vals.some(v=>norm(v).includes(part)));}
+  function counts(rows, reviews, recordings){let reviewed=0,corrected=0,recorded=0;for(const r of rows){const a=reviews[r.raw_ID];if(a?.decision)reviewed++;if(a&&(a.spelling?.trim()||a.meaning?.trim()||a.dialect||a.dialectNote?.trim()))corrected++;if(Array.isArray(recordings[r.raw_ID])?recordings[r.raw_ID].some(Boolean):recordings[r.raw_ID])recorded++;}return {total:rows.length,reviewed,corrected,recorded,remaining:rows.length-reviewed};}
   function csv(rows, fields){const escape=v=>{v=String(v??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};return '\uFEFF'+[fields.map(escape).join(','),...rows.map(r=>fields.map(k=>escape(r[k])).join(','))].join('\r\n')+'\r\n';}
-  return {SOURCE_SHA256,parseCSV,lexicon,arabic,norm,matches,counts,csv};
+  return {SOURCE_SHA256,parseCSV,lexicon,arabic,semantic,semanticExtra,coverage,norm,matches,counts,csv};
 });
