@@ -29,3 +29,7 @@ NODE_PATH="$PWD/.cache/jsdom/node_modules:$PWD/.cache/sci002-deps/node_modules" 
 ```
 
 The environment variables are optional private local inputs; omit for synthetic-only testing. `tests/sci002-browser.cjs` uses synthetic lexicon, simulated fingerprint and fake microphone in Chromium CI, not actual iPhone or Safari. No private source, real recording, or isolated test set is sent to CI. The vendored fflate 0.8.2 library is MIT licensed; see `vendor/FFLATE-LICENSE`.
+
+## SCI-003 continuation, not completion
+
+`scripts/sci003-prepare.cjs` accepts the exact local SCI-001 and SCI-011 files, verifies both fingerprints, and creates 13 private raw-entry work queues in source order (12 × 130 and 1 × 128). These are newly organized queues, not evidence that any earlier batches were completed. 83 rows carry existing SCI-011 meaning candidates; 1,605 rows have no candidate. No new Arabic spellings or translations are invented. The queues are not themselves an importable SCI-011 semantic batch; future completed meaning candidates must use the JSON schema described above. Human linguistic review and completion remain open. Keep the queues out of a public repository and do not train on isolated test recordings.
