@@ -1,0 +1,14 @@
+name: SCI-006 privacy preflight
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  privacy-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/sci006-privacy-check.py --ref HEAD
+      - run: python3 scripts/sci006-package.py HEAD /tmp/sci006-code-only.zip
+      - run: python3 tests/sci006-privacy.test.py
