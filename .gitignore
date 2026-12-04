@@ -1,0 +1,19 @@
+# Local private sources, original and generated data; never publish these.
+/.cache/
+/audio/
+/google_drive/
+/node_modules/
+*.wav
+*.m4a
+*.flac
+*.ogg
+*.opus
+*.zip
+*.csv
+*.xlsx
+*.sqlite
+*.db
+*.private.json
+*.backup.json
+.env
+.env.*
